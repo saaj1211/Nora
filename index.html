@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f5">
+    <link rel="icon" href="data:,">
+    <title>Noora — Booking management</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #19241f;
+        --muted: #79837c;
+        --line: #e9ece8;
+        --canvas: #f6f7f5;
+        --white: #fff;
+        --green: #2f765c;
+        --green-dark: #245c47;
+        --green-soft: #eaf3ed;
+        --amber: #a66b1f;
+        --amber-soft: #fbf2e5;
+        --red: #a44d47;
+        --red-soft: #faecea;
+        --shadow: 0 14px 34px rgb(31 48 38 / 6%);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); font-size: 14px; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+      .sidebar { position: sticky; top: 0; display: flex; height: 100vh; flex-direction: column; padding: 26px 16px 18px; background: #fff; border-right: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 11px; padding: 2px 11px 34px; font-size: 17px; font-weight: 720; letter-spacing: -.5px; }
+      .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--green); color: #fff; }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .nav-label { padding: 0 12px 10px; color: #a0a7a1; font-size: 10px; font-weight: 750; letter-spacing: 1.25px; text-transform: uppercase; }
+      .nav { display: grid; gap: 5px; }
+      .nav button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: #717b74; text-align: left; transition: .16s ease; }
+      .nav button:hover { background: #f7f8f6; color: var(--ink); }
+      .nav button.active { background: var(--green-soft); color: var(--green-dark); font-weight: 650; }
+      .nav svg { width: 17px; height: 17px; flex: 0 0 auto; }
+      .sidebar-bottom { margin-top: auto; }
+      .help-card { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fafbf9; }
+      .help-card strong { display: block; margin-bottom: 5px; font-size: 12px; }
+      .help-card p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .help-card button { padding: 0; border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 700; }
+      .account { display: flex; align-items: center; gap: 10px; padding: 17px 8px 0; }
+      .avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #eee8df; color: #745d47; font-size: 11px; font-weight: 750; }
+      .account-name { font-size: 12px; font-weight: 650; }
+      .account-role { margin-top: 3px; color: var(--muted); font-size: 10px; }
+
+      main { min-width: 0; padding: 0 38px 50px; }
+      .topbar { display: flex; min-height: 73px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+      .breadcrumb { color: var(--muted); font-size: 12px; }
+      .breadcrumb span { padding: 0 8px; color: #c0c6c0; }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .today-label { color: var(--muted); font-size: 12px; }
+      .icon-button { position: relative; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #637067; }
+      .icon-button svg { width: 17px; height: 17px; }
+      .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 29px 0 22px; }
+      .eyebrow { margin-bottom: 7px; color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: 1.35px; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 650; letter-spacing: -1.1px; }
+      .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+      .button { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: var(--green); color: #fff; font-size: 12px; font-weight: 650; transition: background .15s ease, transform .15s ease; }
+      .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+      .button svg { width: 15px; height: 15px; }
+      .button.secondary { border-color: var(--line); background: #fff; color: #445047; }
+      .button.secondary:hover { background: #f8faf8; }
+      .button.small { min-height: 30px; padding: 0 10px; font-size: 11px; }
+      .button.text { min-height: auto; padding: 3px 0; border: 0; background: transparent; color: var(--green); }
+      .button.danger { background: var(--red-soft); color: var(--red); }
+      .button.danger:hover { background: #f4dfdc; }
+
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+      .stat-card, .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+      .stat-card { min-height: 108px; padding: 17px 18px; }
+      .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+      .stat-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; background: #f2f5f1; color: var(--green); }
+      .stat-icon svg { width: 15px; height: 15px; }
+      .stat-value { margin-top: 9px; font-size: 25px; font-weight: 650; letter-spacing: -.8px; }
+      .stat-note { margin-left: 6px; color: #97a09a; font-size: 10px; font-weight: 450; letter-spacing: 0; }
+      .content-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(300px, .9fr); gap: 17px; align-items: start; }
+      .left-column, .right-column { display: grid; gap: 17px; min-width: 0; }
+      .panel { overflow: hidden; }
+      .panel-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; border-bottom: 1px solid #eff1ee; }
+      .panel-title { font-size: 13px; font-weight: 680; letter-spacing: -.15px; }
+      .panel-caption { margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .header-actions { display: flex; align-items: center; gap: 8px; }
+      .availability-body { padding: 17px 18px 18px; }
+      .availability-fields { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; align-items: end; gap: 10px; }
+      .field { display: grid; gap: 6px; min-width: 0; }
+      .field label { color: #737e76; font-size: 10px; font-weight: 650; }
+      .field input, .field select, .toolbar-select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #e5e9e4; border-radius: 7px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
+      .field input:focus, .field select:focus, .toolbar-select:focus { border-color: #85b19a; box-shadow: 0 0 0 3px rgb(47 118 92 / 10%); }
+      .check-button { height: 36px; white-space: nowrap; }
+      .availability-result { display: none; margin-top: 13px; padding: 11px 12px; border-radius: 8px; font-size: 11px; line-height: 1.55; }
+      .availability-result.visible { display: block; }
+      .availability-result.success { background: var(--green-soft); color: #286048; }
+      .availability-result.warning { background: var(--amber-soft); color: #855819; }
+      .availability-result.error { background: var(--red-soft); color: #944640; }
+      .result-rooms { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+      .room-choice { padding: 5px 9px; border: 1px solid #cfe1d5; border-radius: 99px; background: #fff; color: #2d6c50; font-size: 10px; font-weight: 650; }
+      .room-choice:hover { background: #f5fbf6; }
+
+      .table-wrap { width: 100%; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 11px 14px; background: #fcfdfb; color: #969e98; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; }
+      td { padding: 12px 14px; border-top: 1px solid #f0f2ef; font-size: 11px; white-space: nowrap; }
+      tbody tr:hover { background: #fdfefc; }
+      .guest { display: flex; align-items: center; gap: 9px; }
+      .guest-avatar { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #f0eee7; color: #74694f; font-size: 9px; font-weight: 750; }
+      .guest-name { font-size: 11px; font-weight: 650; }
+      .guest-email { margin-top: 3px; color: #9aa19b; font-size: 9px; }
+      .room-cell { display: flex; align-items: center; gap: 6px; }
+      .room-dot, .legend-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--green); }
+      .room-dot.room-2, .legend-dot.room-2 { background: #d48b4c; }
+      .room-dot.room-3, .legend-dot.room-3 { background: #7585b9; }
+      .status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 99px; font-size: 9px; font-weight: 680; }
+      .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+      .status.confirmed { background: var(--green-soft); color: #317457; }
+      .status.pending { background: var(--amber-soft); color: #9b681f; }
+      .status.cancelled { background: #f0f1ef; color: #777f79; }
+      .actions-cell { display: flex; align-items: center; gap: 10px; }
+      .table-action { padding: 4px 0; border: 0; background: transparent; color: var(--green); font-size: 10px; font-weight: 650; }
+      .table-action.cancel { color: #9a716d; }
+      .table-action:hover { text-decoration: underline; }
+      .empty-state { padding: 28px 18px; color: var(--muted); text-align: center; font-size: 11px; }
+
+      .calendar-panel .panel-header { min-height: 58px; }
+      .month-controls { display: flex; align-items: center; gap: 7px; }
+      .month-controls strong { min-width: 98px; text-align: center; font-size: 11px; font-weight: 650; }
+      .month-controls button { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #66726a; }
+      .month-controls svg { width: 12px; height: 12px; }
+      .calendar-wrap { padding: 10px 12px 12px; }
+      .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .weekday { padding: 7px 1px 9px; color: #a0a7a1; text-align: center; font-size: 8px; font-weight: 700; text-transform: uppercase; }
+      .day { position: relative; min-height: 51px; padding: 5px 3px; border-top: 1px solid #f0f2ef; border-right: 1px solid #f3f4f2; cursor: pointer; }
+      .day:nth-child(7n) { border-right: 0; }
+      .day:hover { background: #f8faf7; }
+      .day.outside { color: #c4c9c4; }
+      .day.today .day-number { background: var(--green); color: #fff; }
+      .day.selected { background: #f1f7f2; box-shadow: inset 0 0 0 1px #c8dfcf; }
+      .day-number { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; font-size: 9px; }
+      .day-event { overflow: hidden; margin-top: 3px; padding: 3px 4px; border-left: 2px solid var(--green); border-radius: 2px; background: #edf5ef; color: #366c50; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+      .day-event.room-2 { border-color: #d48b4c; background: #fbf2e9; color: #95632e; }
+      .day-event.room-3 { border-color: #7585b9; background: #eff1f9; color: #59678e; }
+      .day-event.pending-event { opacity: .72; border-style: dashed; }
+      .day-more { margin: 3px 0 0 4px; color: #8e9790; font-size: 8px; }
+      .calendar-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 4px 1px; color: #7d867f; font-size: 9px; }
+      .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+      .selected-day { margin: 0 13px 13px; padding: 10px; border-radius: 8px; background: #f8f9f7; }
+      .selected-day-title { margin-bottom: 7px; color: #67736a; font-size: 10px; font-weight: 700; }
+      .selected-booking { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #ecefeb; font-size: 9px; }
+      .selected-booking:first-of-type { border-top: 0; }
+      .selected-booking strong { font-size: 9px; font-weight: 650; }
+      .no-bookings { color: #929b94; font-size: 9px; }
+      .room-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .room-card { padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+      .room-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .room-number { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 650; }
+      .room-card p { margin: 9px 0 13px; color: var(--muted); font-size: 10px; }
+      .room-meta { display: flex; justify-content: space-between; color: #8d968f; font-size: 9px; }
+      .view { display: none; }
+      .view.active { display: block; }
+      #calendarView .calendar-panel, #bookingsView .panel { box-shadow: var(--shadow); }
+      #calendarView .calendar-wrap { padding: 12px 16px 16px; }
+      #calendarView .day { min-height: 90px; padding: 8px; }
+      #calendarView .weekday { padding: 10px 3px; }
+      #calendarView .day-event { padding: 5px 6px; font-size: 9px; }
+      #calendarView .day-number { font-size: 10px; }
+      #bookingsView .panel + .panel { margin-top: 17px; }
+      .toolbar-select { width: auto; min-width: 125px; height: 32px; }
+      .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; max-width: min(360px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 9px; background: #243b30; box-shadow: 0 9px 25px rgb(0 0 0 / 16%); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s ease; }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      dialog { width: min(480px, calc(100vw - 30px)); max-height: calc(100vh - 30px); padding: 0; overflow: auto; border: 0; border-radius: 14px; box-shadow: 0 24px 80px rgb(22 38 28 / 25%); }
+      dialog::backdrop { background: rgb(23 34 28 / 42%); backdrop-filter: blur(2px); }
+      .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+      .dialog-header h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.4px; }
+      .dialog-header p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+      .close-dialog { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 7px; background: #f4f6f3; color: #69746c; font-size: 18px; line-height: 1; }
+      .booking-form { display: grid; gap: 13px; padding: 18px 22px 21px; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .booking-form .field input, .booking-form .field select { height: 39px; }
+      .form-note { min-height: 16px; margin: -3px 0 0; color: #8c958e; font-size: 10px; line-height: 1.5; }
+      .form-error { color: var(--red); }
+      .dialog-footer { display: flex; justify-content: flex-end; gap: 9px; padding-top: 4px; }
+      .booking-detail { padding: 18px 22px 22px; }
+      .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+      .detail-label { margin-bottom: 5px; color: #929b94; font-size: 9px; font-weight: 650; letter-spacing: .55px; text-transform: uppercase; }
+      .detail-value { font-size: 12px; font-weight: 600; }
+      .detail-wide { grid-column: 1 / -1; }
+      .detail-actions { display: flex; gap: 9px; margin-top: 20px; }
+      @media (max-width: 1050px) {
+        main { padding-right: 24px; padding-left: 24px; }
+        .content-grid { grid-template-columns: minmax(0, 1fr); }
+        .right-column { grid-template-columns: minmax(0, 1fr); }
+        .calendar-wrap { padding-right: 18px; padding-left: 18px; }
+        .day { min-height: 58px; }
+      }
+      @media (max-width: 760px) {
+        .shell { grid-template-columns: 1fr; }
+        .sidebar { position: static; width: 100%; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .brand { padding: 0 0 12px; }
+        .nav-label, .sidebar-bottom { display: none; }
+        .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .nav button { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; font-size: 9px; text-align: center; }
+        main { padding: 0 16px 32px; }
+        .topbar { min-height: 54px; }
+        .today-label { display: none; }
+        .page-heading { padding: 23px 0 18px; }
+        .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .stat-card { min-height: 96px; padding: 13px; }
+        .stat-value { font-size: 22px; }
+        .availability-fields { grid-template-columns: 1fr 1fr; }
+        .availability-fields > :first-child { grid-column: 1 / -1; }
+        .check-button { width: 100%; }
+        .room-list { grid-template-columns: 1fr; }
+        .room-card { padding: 13px; }
+        .day { min-height: 49px; padding: 4px 2px; }
+        .day-event { max-width: 100%; font-size: 7px; }
+        #calendarView .day { min-height: 68px; padding: 4px; }
+        #calendarView .day-event { font-size: 7px; }
+        .panel-header { padding: 0 13px; }
+      }
+      @media (max-width: 420px) {
+        .page-heading { align-items: flex-start; }
+        .page-heading > .button { min-height: 35px; padding: 0 9px; font-size: 10px; }
+        .content-grid { gap: 12px; }
+        .left-column, .right-column { gap: 12px; }
+        .panel-header { min-height: 52px; }
+        .calendar-wrap { padding: 8px 7px 10px; }
+        .day { min-height: 43px; }
+        .weekday { font-size: 7px; }
+        .day-event { padding: 2px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5V10l8-6 8 6v9.5M8.5 19.5v-6h7v6M2.5 20h19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          noora
+        </div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="active" data-view="overview"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Overview</button>
+          <button data-view="bookings"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5v4M16 3.5v4M4 10h16m-11 4h3m-3 3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Bookings</button>
+          <button data-view="calendar"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Calendar</button>
+          <button data-view="rooms"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 19.5v-9a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9m-17 0h17M5 15h14M7 8.5V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2.5M7 19.5v-2m10 2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Rooms</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card"><strong>Need a hand?</strong><p>Find tips for managing your rooms and reservations.</p><button type="button" id="helpButton">Visit help center ↗</button></div>
+          <div class="account"><div class="avatar">PM</div><div><div class="account-name">Property manager</div><div class="account-role">Noora account</div></div></div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div class="breadcrumb">Property management <span>/</span> <strong id="breadcrumbPage" style="color:#455149;font-weight:600">Overview</strong></div>
+          <div class="top-actions"><span class="today-label" id="todayLabel"></span><button class="icon-button" type="button" aria-label="Notifications" title="No new notifications"><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="avatar">JD</div></div>
+        </header>
+
+        <div class="page-heading">
+          <div><div class="eyebrow">Your property at a glance</div><h1 id="pageTitle">Welcome to Noora</h1><p class="subtitle" id="pageSubtitle">Here's what's happening with your rooms today.</p></div>
+          <button class="button" type="button" id="newBookingButton"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New booking</button>
+        </div>
+
+        <section class="view active" id="overviewView">
+          <div class="stats">
+            <article class="stat-card"><div class="stat-top"><span>Total rooms</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 19.5v-9a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9m-17 0h17M5 15h14M7 8.5V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div><div class="stat-value" id="statRooms">3</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Bookings this month</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 9.5h16m-10 4 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="stat-value" id="statMonth">0</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Awaiting confirmation</span><span class="stat-icon" style="background:#fbf2e5;color:#a66b1f"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="stat-value" id="statPending">0</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Occupied today</span><span class="stat-icon" style="background:#eff1f9;color:#7585b9"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6m-13 1h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="stat-value" id="statOccupied">0<span class="stat-note">of 3 rooms</span></div></article>
+          </div>
+
+          <div class="content-grid">
+            <div class="left-column">
+              <section class="panel" aria-labelledby="availabilityTitle">
+                <div class="panel-header"><div><div class="panel-title" id="availabilityTitle">Check room availability</div><div class="panel-caption">Find open rooms for any date range</div></div><span class="status confirmed">Live</span></div>
+                <div class="availability-body">
+                  <form class="availability-fields" id="availabilityForm">
+                    <div class="field"><label for="availabilityRoom">Room</label><select id="availabilityRoom"><option value="all">All rooms</option><option value="room-1">Room 1</option><option value="room-2">Room 2</option><option value="room-3">Room 3</option></select></div>
+                    <div class="field"><label for="availabilityCheckIn">Check-in</label><input type="date" id="availabilityCheckIn" required></div>
+                    <div class="field"><label for="availabilityCheckOut">Check-out</label><input type="date" id="availabilityCheckOut" required></div>
+                    <button class="button check-button" type="submit">Check dates</button>
+                  </form>
+                  <div class="availability-result" id="availabilityResult" role="status" aria-live="polite"></div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-header"><div><div class="panel-title">Recent bookings</div><div class="panel-caption">Your latest guest reservations</div></div><button class="button text" type="button" data-open-view="bookings">View all <span aria-hidden="true">→</span></button></div>
+                <div class="table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentBookingsBody"></tbody></table><div class="empty-state" id="recentEmpty" hidden>No bookings yet. Create one to get started.</div></div>
+              </section>
+            </div>
+            <div class="right-column">
+              <section class="panel calendar-panel">
+                <div class="panel-header"><div><div class="panel-title">Bookings calendar</div><div class="panel-caption">Select a day to see guest details</div></div><div class="month-controls"><button type="button" data-month-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong class="month-title"></strong><button type="button" data-month-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+                <div class="calendar-wrap"><div class="calendar-grid calendar-days-heading"></div><div class="calendar-grid calendar-days"></div><div class="calendar-legend"><span class="legend-item"><i class="legend-dot"></i>Room 1</span><span class="legend-item"><i class="legend-dot room-2"></i>Room 2</span><span class="legend-item"><i class="legend-dot room-3"></i>Room 3</span></div></div>
+                <div class="selected-day" aria-live="polite"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="bookingsView">
+          <section class="panel">
+            <div class="panel-header"><div><div class="panel-title">All bookings</div><div class="panel-caption">Review guest details and manage reservation status</div></div><div class="header-actions"><select class="toolbar-select" id="bookingFilter" aria-label="Filter bookings"><option value="all">All bookings</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select><button class="button small" type="button" id="bookingsNewButton">+ Add booking</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Guests</th><th>Status</th><th>Actions</th></tr></thead><tbody id="allBookingsBody"></tbody></table><div class="empty-state" id="allEmpty" hidden>No bookings match this filter.</div></div>
+          </section>
+        </section>
+
+        <section class="view" id="calendarView">
+          <section class="panel calendar-panel">
+            <div class="panel-header"><div><div class="panel-title">Property calendar</div><div class="panel-caption">Every reservation across your three rooms</div></div><div class="month-controls"><button type="button" data-month-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong class="month-title"></strong><button type="button" data-month-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+            <div class="calendar-wrap"><div class="calendar-grid calendar-days-heading"></div><div class="calendar-grid calendar-days"></div><div class="calendar-legend"><span class="legend-item"><i class="legend-dot"></i>Room 1</span><span class="legend-item"><i class="legend-dot room-2"></i>Room 2</span><span class="legend-item"><i class="legend-dot room-3"></i>Room 3</span><span class="legend-item">Dashed = pending confirmation</span></div></div>
+            <div class="selected-day" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="view" id="roomsView">
+          <div class="room-list" id="roomList"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="bookingDialog" aria-labelledby="bookingDialogTitle">
+      <div class="dialog-header"><div><h2 id="bookingDialogTitle">Create a booking</h2><p>Add guest details and reserve an available room.</p></div><button type="button" class="close-dialog" aria-label="Close">×</button></div>
+      <form class="booking-form" id="bookingForm">
+        <div class="field"><label for="guestName">Guest name</label><input id="guestName" name="guestName" autocomplete="name" placeholder="Guest name" required maxlength="80"></div>
+        <div class="field"><label for="guestEmail">Email address</label><input id="guestEmail" name="guestEmail" type="email" autocomplete="email" placeholder="name@example.com" required maxlength="120"></div>
+        <div class="field"><label for="bookingRoom">Room</label><select id="bookingRoom" name="roomId" required><option value="room-1">Room 1 · 4 guests</option><option value="room-2">Room 2 · 4 guests</option><option value="room-3">Room 3 · 4 guests</option></select></div>
+        <div class="form-grid">
+          <div class="field"><label for="guestCount">Number of guests</label><select id="guestCount" name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></div>
+          <div class="field"><label for="bookingStatus">Booking status</label><select id="bookingStatus" name="status"><option value="pending">Pending confirmation</option><option value="confirmed">Confirmed</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="bookingCheckIn">Check-in</label><input id="bookingCheckIn" name="checkIn" type="date" required></div>
+          <div class="field"><label for="bookingCheckOut">Check-out</label><input id="bookingCheckOut" name="checkOut" type="date" required></div>
+        </div>
+        <p class="form-note" id="bookingFormNote" aria-live="polite">Dates are checked for conflicts before the reservation is saved.</p>
+        <div class="dialog-footer"><button type="button" class="button secondary" id="cancelBookingForm">Cancel</button><button type="submit" class="button">Save booking</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="detailDialog" aria-labelledby="detailTitle">
+      <div class="dialog-header"><div><h2 id="detailTitle">Booking details</h2><p>Guest reservation information</p></div><button type="button" class="close-dialog" aria-label="Close">×</button></div>
+      <div class="booking-detail" id="detailContent"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const rooms = [
+          { id: "room-1", name: "Room 1", capacity: 4, type: "Standard room", color: "room-1" },
+          { id: "room-2", name: "Room 2", capacity: 4, type: "Standard room", color: "room-2" },
+          { id: "room-3", name: "Room 3", capacity: 4, type: "Standard room", color: "room-3" }
+        ];
+        const storageKey = "noora-bookings-v1";
+        const legacyStorageKey = "staywise-bookings-v1";
+        const sampleBookingIds = new Set(["BK-1042", "BK-1043", "BK-1044"]);
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+        const today = startOfDay(new Date());
+        let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        let selectedDate = dateKey(today);
+        let activeView = "overview";
+        let toastTimer;
+
+        function startOfDay(date) { return new Date(date.getFullYear(), date.getMonth(), date.getDate()); }
+        function dateKey(date) {
+          const y = date.getFullYear();
+          const m = String(date.getMonth() + 1).padStart(2, "0");
+          const d = String(date.getDate()).padStart(2, "0");
+          return `${y}-${m}-${d}`;
+        }
+        function addDays(date, amount) { const result = new Date(date); result.setDate(result.getDate() + amount); return result; }
+        function fromKey(key) { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); }
+        function formatDate(key, options = { month: "short", day: "numeric" }) {
+          return fromKey(key).toLocaleDateString(undefined, options);
+        }
+        function differenceInDays(start, end) { return Math.round((fromKey(end) - fromKey(start)) / 86400000); }
+        function roomFor(id) { return rooms.find(room => room.id === id); }
+        function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join(""); }
+        function escapeHtml(value) {
+          return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+        }
+        function loadBookings() {
+          try {
+            const current = localStorage.getItem(storageKey);
+            const saved = current === null ? localStorage.getItem(legacyStorageKey) : current;
+            if (saved === null) return [];
+            const parsed = JSON.parse(saved);
+            if (!Array.isArray(parsed)) throw new Error("Stored booking data has an invalid format.");
+            const loaded = parsed.filter(booking =>
+              booking &&
+              typeof booking.id === "string" &&
+              typeof booking.guest === "string" &&
+              roomFor(booking.roomId) &&
+              ["pending", "confirmed", "cancelled"].includes(booking.status) &&
+              !sampleBookingIds.has(booking.id)
+            );
+            if (current === null || loaded.length !== parsed.length) {
+              localStorage.setItem(storageKey, JSON.stringify(loaded));
+            }
+            localStorage.removeItem(legacyStorageKey);
+            return loaded;
+          } catch (error) {
+            console.error("Could not load saved bookings.", error);
+            showToast("Saved bookings couldn't be read. No sample bookings were loaded.");
+            return [];
+          }
+        }
+        let bookings = loadBookings();
+        function saveBookings() {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(bookings));
+          } catch (error) {
+            console.error("Could not save bookings.", error);
+            showToast("Your browser could not save this change. Check available storage.");
+            return false;
+          }
+          return true;
+        }
+        function activeBookings() { return bookings.filter(booking => booking.status !== "cancelled"); }
+        function overlaps(aStart, aEnd, bStart, bEnd) { return aStart < bEnd && bStart < aEnd; }
+        function conflicts(roomId, checkIn, checkOut, excludeId) {
+          return activeBookings().filter(booking =>
+            booking.roomId === roomId &&
+            booking.id !== excludeId &&
+            overlaps(checkIn, checkOut, booking.checkIn, booking.checkOut)
+          );
+        }
+        function statusMarkup(status) {
+          const label = status.charAt(0).toUpperCase() + status.slice(1);
+          return `<span class="status ${status}">${label}</span>`;
+        }
+        function roomMarkup(roomId) {
+          const room = roomFor(roomId);
+          return `<span class="room-cell"><i class="room-dot ${room.color}"></i>${escapeHtml(room.name)}</span>`;
+        }
+        function bookingActions(booking) {
+          const confirm = booking.status === "pending" ? `<button class="table-action" type="button" data-action="confirm" data-id="${escapeHtml(booking.id)}">Confirm</button>` : "";
+          const cancel = booking.status !== "cancelled" ? `<button class="table-action cancel" type="button" data-action="cancel" data-id="${escapeHtml(booking.id)}">Cancel</button>` : "";
+          return `<div class="actions-cell">${confirm}<button class="table-action" type="button" data-action="details" data-id="${escapeHtml(booking.id)}">Details</button>${cancel}</div>`;
+        }
+        function guestMarkup(booking) {
+          return `<div class="guest"><span class="guest-avatar">${escapeHtml(initials(booking.guest))}</span><span><span class="guest-name">${escapeHtml(booking.guest)}</span><span class="guest-email">${escapeHtml(booking.email)}</span></span></div>`;
+        }
+        function renderBookings() {
+          const sorted = [...bookings].sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+          const recent = [...bookings].filter(booking => booking.status !== "cancelled").sort((a, b) => b.checkIn.localeCompare(a.checkIn)).slice(0, 5);
+          $("#recentBookingsBody").innerHTML = recent.map(booking => `<tr><td>${guestMarkup(booking)}</td><td>${roomMarkup(booking.roomId)}</td><td>${formatDate(booking.checkIn)} – ${formatDate(booking.checkOut)}</td><td>${statusMarkup(booking.status)}</td><td>${bookingActions(booking)}</td></tr>`).join("");
+          $("#recentEmpty").hidden = recent.length > 0;
+          const filter = $("#bookingFilter").value;
+          const filtered = sorted.filter(booking => filter === "all" || booking.status === filter);
+          $("#allBookingsBody").innerHTML = filtered.map(booking => `<tr><td>${guestMarkup(booking)}</td><td>${roomMarkup(booking.roomId)}</td><td>${formatDate(booking.checkIn, { year: "numeric", month: "short", day: "numeric" })}</td><td>${formatDate(booking.checkOut, { year: "numeric", month: "short", day: "numeric" })}</td><td>${booking.guests}</td><td>${statusMarkup(booking.status)}</td><td>${bookingActions(booking)}</td></tr>`).join("");
+          $("#allEmpty").hidden = filtered.length > 0;
+          const monthBookings = activeBookings().filter(booking => {
+            const start = fromKey(booking.checkIn);
+            const end = fromKey(booking.checkOut);
+            return start.getFullYear() === today.getFullYear() && start.getMonth() === today.getMonth() ||
+              end.getFullYear() === today.getFullYear() && end.getMonth() === today.getMonth() ||
+              start <= new Date(today.getFullYear(), today.getMonth() + 1, 0) && end > new Date(today.getFullYear(), today.getMonth(), 1);
+          });
+          $("#statMonth").textContent = String(monthBookings.length);
+          $("#statPending").textContent = String(activeBookings().filter(booking => booking.status === "pending").length);
+          const occupied = new Set(activeBookings().filter(booking => booking.checkIn <= dateKey(today) && dateKey(today) < booking.checkOut).map(booking => booking.roomId));
+          $("#statOccupied").innerHTML = `${occupied.size}<span class="stat-note">of 3 rooms</span>`;
+          renderCalendar();
+        }
+        function renderCalendar() {
+          const daysHeadings = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          $$(".calendar-days-heading").forEach(container => {
+            container.innerHTML = daysHeadings.map(day => `<div class="weekday">${day}</div>`).join("");
+          });
+          $$(".month-title").forEach(title => { title.textContent = calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" }); });
+          const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+          const gridStart = addDays(first, -first.getDay());
+          const dates = Array.from({ length: 42 }, (_, index) => addDays(gridStart, index));
+          const active = activeBookings();
+          const markup = dates.map(date => {
+            const key = dateKey(date);
+            const entries = active.filter(booking => booking.checkIn <= key && key < booking.checkOut);
+            const chips = entries.slice(0, activeView === "calendar" ? 3 : 2).map(booking => {
+              const guest = escapeHtml(booking.guest.split(" ")[0]);
+              const room = roomFor(booking.roomId);
+              return `<div class="day-event ${room.color} ${booking.status === "pending" ? "pending-event" : ""}" title="${escapeHtml(`${booking.guest} · ${room.name} · ${booking.status}`)}">${guest} · ${escapeHtml(room.name.replace(" Room", "").replace(" Suite", "").replace(" Studio", ""))}</div>`;
+            }).join("");
+            const more = entries.length > (activeView === "calendar" ? 3 : 2) ? `<div class="day-more">+${entries.length - (activeView === "calendar" ? 3 : 2)} more</div>` : "";
+            const classes = ["day", date.getMonth() !== calendarMonth.getMonth() ? "outside" : "", key === dateKey(today) ? "today" : "", key === selectedDate ? "selected" : ""].filter(Boolean).join(" ");
+            return `<div class="${classes}" data-date="${key}" role="button" tabindex="0" aria-label="${escapeHtml(formatDate(key, { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}${entries.length ? `, ${entries.length} booking${entries.length === 1 ? "" : "s"}` : ""}"><span class="day-number">${date.getDate()}</span>${chips}${more}</div>`;
+          }).join("");
+          $$(".calendar-days").forEach(container => { container.innerHTML = markup; });
+          $$(".selected-day").forEach(container => {
+            const entries = active.filter(booking => booking.checkIn <= selectedDate && selectedDate < booking.checkOut);
+            container.innerHTML = `<div class="selected-day-title">${formatDate(selectedDate, { weekday: "long", month: "long", day: "numeric" })}</div>${entries.length ? entries.map(booking => `<div class="selected-booking"><span><strong>${escapeHtml(booking.guest)}</strong> · ${escapeHtml(roomFor(booking.roomId).name)}</span>${statusMarkup(booking.status)}</div>`).join("") : `<div class="no-bookings">No bookings on this date. All rooms are open.</div>`}`;
+          });
+        }
+        function showToast(message) {
+          const toast = $("#toast");
+          toast.textContent = message;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("show"), 2700);
+        }
+        function updatePage(view) {
+          activeView = view;
+          $$(".view").forEach(section => section.classList.toggle("active", section.id === `${view}View`));
+          $$(".nav button").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+          const labels = { overview: "Overview", bookings: "Bookings", calendar: "Calendar", rooms: "Rooms" };
+          const pageCopy = {
+            overview: ["Welcome to Noora", "Here's what's happening with your rooms today."],
+            bookings: ["Bookings", "Manage every guest reservation in one place."],
+            calendar: ["Calendar", "See room availability and guest stays at a glance."],
+            rooms: ["Your rooms", "A quick look at the rooms available at your property."]
+          };
+          $("#breadcrumbPage").textContent = labels[view];
+          $("#pageTitle").textContent = pageCopy[view][0];
+          $("#pageSubtitle").textContent = pageCopy[view][1];
+          $("#newBookingButton").hidden = view === "rooms";
+          renderCalendar();
+        }
+        function renderRooms() {
+          $("#roomList").innerHTML = rooms.map(room => {
+            const upcoming = activeBookings().filter(booking => booking.roomId === room.id && booking.checkOut > dateKey(today)).length;
+            return `<article class="room-card"><div class="room-card-top"><div class="room-number"><i class="room-dot ${room.color}"></i>${escapeHtml(room.name)}</div><span class="status confirmed">Active</span></div><p>${escapeHtml(room.type)}</p><div class="room-meta"><span>Up to ${room.capacity} guests</span><span>${upcoming} upcoming stay${upcoming === 1 ? "" : "s"}</span></div></article>`;
+          }).join("");
+        }
+        function openBookingDialog(roomId, checkIn, checkOut) {
+          const form = $("#bookingForm");
+          form.reset();
+          $("#bookingRoom").value = roomId || rooms[0].id;
+          const defaultIn = checkIn || dateKey(addDays(today, 1));
+          $("#bookingCheckIn").value = defaultIn;
+          $("#bookingCheckOut").value = checkOut || dateKey(addDays(fromKey(defaultIn), 1));
+          $("#bookingStatus").value = "pending";
+          $("#bookingFormNote").classList.remove("form-error");
+          $("#bookingFormNote").textContent = "Dates are checked for conflicts before the reservation is saved.";
+          $("#bookingDialog").showModal();
+          $("#guestName").focus();
+        }
+        function showBookingDetails(id) {
+          const booking = bookings.find(item => item.id === id);
+          if (!booking) return;
+          const room = roomFor(booking.roomId);
+          $("#detailTitle").textContent = booking.guest;
+          $("#detailContent").innerHTML = `<div class="detail-grid">
+            <div><div class="detail-label">Booking reference</div><div class="detail-value">${escapeHtml(booking.id)}</div></div>
+            <div><div class="detail-label">Status</div>${statusMarkup(booking.status)}</div>
+            <div><div class="detail-label">Room</div><div class="detail-value">${escapeHtml(room.name)}</div></div>
+            <div><div class="detail-label">Guests</div><div class="detail-value">${booking.guests} guest${booking.guests === 1 ? "" : "s"}</div></div>
+            <div><div class="detail-label">Check-in</div><div class="detail-value">${formatDate(booking.checkIn, { year: "numeric", month: "long", day: "numeric" })}</div></div>
+            <div><div class="detail-label">Check-out</div><div class="detail-value">${formatDate(booking.checkOut, { year: "numeric", month: "long", day: "numeric" })}</div></div>
+            <div class="detail-wide"><div class="detail-label">Guest email</div><div class="detail-value">${escapeHtml(booking.email)}</div></div>
+          </div><div class="detail-actions">${booking.status === "pending" ? `<button class="button small" data-action="confirm" data-id="${escapeHtml(booking.id)}">Confirm booking</button>` : ""}${booking.status !== "cancelled" ? `<button class="button small danger" data-action="cancel" data-id="${escapeHtml(booking.id)}">Cancel booking</button>` : ""}</div>`;
+          $("#detailDialog").showModal();
+        }
+        function makeId() {
+          const existing = new Set(bookings.map(booking => booking.id));
+          let id;
+          do { id = `BK-${String(Math.floor(1000 + Math.random() * 9000))}`; } while (existing.has(id));
+          return id;
+        }
+
+        $("#todayLabel").textContent = today.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+        $("#statRooms").textContent = String(rooms.length);
+        const tomorrow = dateKey(addDays(today, 1));
+        $("#availabilityCheckIn").value = tomorrow;
+        $("#availabilityCheckOut").value = dateKey(addDays(today, 2));
+        $("#availabilityCheckIn").min = dateKey(today);
+        $("#availabilityCheckOut").min = dateKey(addDays(today, 1));
+        $("#availabilityCheckIn").addEventListener("change", event => {
+          const nextDay = dateKey(addDays(fromKey(event.target.value), 1));
+          $("#availabilityCheckOut").min = nextDay;
+          if ($("#availabilityCheckOut").value < nextDay) $("#availabilityCheckOut").value = nextDay;
+        });
+        $("#bookingCheckIn").min = dateKey(today);
+        $("#bookingCheckOut").min = dateKey(addDays(today, 1));
+        $("#bookingCheckIn").addEventListener("change", event => {
+          const nextDay = dateKey(addDays(fromKey(event.target.value), 1));
+          $("#bookingCheckOut").min = nextDay;
+          if ($("#bookingCheckOut").value < nextDay) $("#bookingCheckOut").value = nextDay;
+        });
+        $("#bookingRoom").addEventListener("change", () => {
+          const room = roomFor($("#bookingRoom").value);
+          const guestCount = $("#guestCount");
+          [...guestCount.options].forEach(option => { option.disabled = Number(option.value) > room.capacity; });
+          if (Number(guestCount.value) > room.capacity) guestCount.value = String(room.capacity);
+        });
+        $("#availabilityForm").addEventListener("submit", event => {
+          event.preventDefault();
+          const checkIn = $("#availabilityCheckIn").value;
+          const checkOut = $("#availabilityCheckOut").value;
+          const requestedRoom = $("#availabilityRoom").value;
+          const result = $("#availabilityResult");
+          result.className = "availability-result visible";
+          if (!checkIn || !checkOut || checkIn >= checkOut) {
+            result.classList.add("error");
+            result.textContent = "Choose a check-out date after your check-in date.";
+            return;
+          }
+          const candidates = requestedRoom === "all" ? rooms : rooms.filter(room => room.id === requestedRoom);
+          const available = candidates.filter(room => conflicts(room.id, checkIn, checkOut).length === 0);
+          if (available.length) {
+            result.classList.add("success");
+            result.innerHTML = `<strong>${available.length} room${available.length === 1 ? "" : "s"} available</strong> · ${formatDate(checkIn)} – ${formatDate(checkOut)}<div class="result-rooms">${available.map(room => `<button class="room-choice" type="button" data-book-room="${room.id}">${escapeHtml(room.name)} · Book</button>`).join("")}</div>`;
+          } else {
+            result.classList.add("warning");
+            result.textContent = `No rooms available for ${formatDate(checkIn)} – ${formatDate(checkOut)}. Try different dates.`;
+          }
+        });
+        $("#bookingForm").addEventListener("submit", event => {
+          event.preventDefault();
+          const guest = $("#guestName").value.trim();
+          const email = $("#guestEmail").value.trim();
+          const roomId = $("#bookingRoom").value;
+          const checkIn = $("#bookingCheckIn").value;
+          const checkOut = $("#bookingCheckOut").value;
+          const guests = Number($("#guestCount").value);
+          const room = roomFor(roomId);
+          const note = $("#bookingFormNote");
+          note.classList.remove("form-error");
+          if (!guest || !email || !room || !checkIn || !checkOut || checkIn >= checkOut) {
+            note.classList.add("form-error");
+            note.textContent = "Please enter valid guest details and a check-out date after check-in.";
+            return;
+          }
+          if (guests > room.capacity) {
+            note.classList.add("form-error");
+            note.textContent = `${room.name} accommodates up to ${room.capacity} guests.`;
+            return;
+          }
+          const conflicting = conflicts(roomId, checkIn, checkOut);
+          if (conflicting.length) {
+            note.classList.add("form-error");
+            note.textContent = `${room.name} is already booked ${formatDate(conflicting[0].checkIn)} – ${formatDate(conflicting[0].checkOut)}. Choose another room or dates.`;
+            return;
+          }
+          bookings.push({ id: makeId(), guest, email, roomId, checkIn, checkOut, guests, status: $("#bookingStatus").value });
+          if (!saveBookings()) { bookings.pop(); return; }
+          $("#bookingDialog").close();
+          renderBookings();
+          renderRooms();
+          showToast("Booking saved successfully.");
+        });
+        $("#bookingFilter").addEventListener("change", renderBookings);
+        $("#newBookingButton").addEventListener("click", () => openBookingDialog());
+        $("#bookingsNewButton").addEventListener("click", () => openBookingDialog());
+        $("#cancelBookingForm").addEventListener("click", () => $("#bookingDialog").close());
+        $$(".close-dialog").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
+        $$(".nav button").forEach(button => button.addEventListener("click", () => updatePage(button.dataset.view)));
+        $$("[data-open-view]").forEach(button => button.addEventListener("click", () => updatePage(button.dataset.openView)));
+        $$("[data-month-step]").forEach(button => button.addEventListener("click", () => {
+          calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + Number(button.dataset.monthStep), 1);
+          selectedDate = dateKey(calendarMonth);
+          renderCalendar();
+        }));
+        document.addEventListener("click", event => {
+          const roomButton = event.target.closest("[data-book-room]");
+          if (roomButton) {
+            const checkIn = $("#availabilityCheckIn").value;
+            const checkOut = $("#availabilityCheckOut").value;
+            openBookingDialog(roomButton.dataset.bookRoom, checkIn, checkOut);
+            return;
+          }
+          const day = event.target.closest(".day[data-date]");
+          if (day) {
+            selectedDate = day.dataset.date;
+            renderCalendar();
+            return;
+          }
+          const action = event.target.closest("[data-action]");
+          if (action) {
+            const booking = bookings.find(item => item.id === action.dataset.id);
+            if (!booking) return;
+            if (action.dataset.action === "details") { showBookingDetails(booking.id); return; }
+            if (action.dataset.action === "confirm") {
+              if (conflicts(booking.roomId, booking.checkIn, booking.checkOut, booking.id).length) {
+                showToast("Cannot confirm: this room has an overlapping booking.");
+                return;
+              }
+              booking.status = "confirmed";
+              if (!saveBookings()) { booking.status = "pending"; return; }
+              if ($("#detailDialog").open) $("#detailDialog").close();
+              renderBookings();
+              renderRooms();
+              showToast("Booking confirmed.");
+            }
+            if (action.dataset.action === "cancel") {
+              if (!window.confirm(`Cancel the booking for ${booking.guest}?`)) return;
+              const previous = booking.status;
+              booking.status = "cancelled";
+              if (!saveBookings()) { booking.status = previous; return; }
+              if ($("#detailDialog").open) $("#detailDialog").close();
+              renderBookings();
+              renderRooms();
+              showToast("Booking cancelled.");
+            }
+          }
+        });
+        document.addEventListener("keydown", event => {
+          const day = event.target.closest?.(".day[data-date]");
+          if (day && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            selectedDate = day.dataset.date;
+            renderCalendar();
+          }
+        });
+        $("#helpButton").addEventListener("click", () => showToast("You're all set — use the calendar and availability checker to manage stays."));
+        renderBookings();
+        renderRooms();
+      })();
+    </script>
+  </body>
+</html>
